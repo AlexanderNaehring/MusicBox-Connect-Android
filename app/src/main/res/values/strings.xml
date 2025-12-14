@@ -15,4 +15,6 @@
     <string name="btn_next">⏭</string>
     <string name="scan_failed">Scan failed: %1$d</string>
     <string name="permissions_denied">Permissions denied</string>
+    <string name="debug">Debug</string>
+    <string name="commands">Commands</string>
 </resources>

@@ -2,4 +2,12 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="purple_500">#6200EE</color>
+    <color name="teal_200">#03DAC5</color>
+
+    <color name="status_background">#E0E0E0</color>
+    <color name="track_info_background">#F5F5F5</color>
+    <color name="debug_background">#F9F9F9</color>
+    <color name="debug_text">#333333</color>
 </resources>

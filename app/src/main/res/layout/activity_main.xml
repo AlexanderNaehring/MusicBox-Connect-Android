@@ -1,111 +1,156 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
     android:fitsSystemWindows="true">
 
-    <!-- Status Display -->
-    <TextView
-        android:id="@+id/tvState"
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/topAppBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/status_disconnected"
-        android:textSize="14sp"
-        android:padding="8dp"
-        android:background="#E0E0E0"
-        android:layout_marginBottom="16dp" />
+        android:layout_height="?attr/actionBarSize"
+        app:title="@string/app_name"
+        app:menu="@menu/top_app_bar"
+        style="@style/Widget.Material3.Toolbar.Surface" />
 
-    <!-- Track Info Display -->
-    <TextView
-        android:id="@+id/tvTrackInfo"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/no_track_playing"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:padding="12dp"
-        android:background="#F5F5F5"
-        android:layout_marginBottom="16dp"
-        android:minHeight="80dp"
-        android:gravity="center" />
-
-    <!-- Playback Controls -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:layout_marginBottom="16dp">
-
-        <Button
-            android:id="@+id/btnPrev"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_prev"
-            android:textSize="24sp"
-            android:layout_marginEnd="8dp" />
-
-        <Button
-            android:id="@+id/btnPause"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_pause"
-            android:textSize="24sp"
-            android:layout_marginEnd="8dp" />
-
-        <Button
-            android:id="@+id/btnNext"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_next"
-            android:textSize="24sp" />
-    </LinearLayout>
-
-    <!-- Volume Label -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/volume_label"
-        android:textSize="14sp"
-        android:layout_marginBottom="4dp" />
-
-    <!-- Volume Control -->
-    <SeekBar
-        android:id="@+id/seekBarVolume"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:max="100"
-        android:progress="50"
-        android:layout_marginBottom="16dp" />
-
-    <!-- Debug Log Label -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/debug_log_label"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="4dp" />
-
-    <!-- Debug Log Scroll View -->
-    <ScrollView
-        android:id="@+id/scrollViewDebug"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="#F9F9F9"
-        android:padding="8dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <TextView
-            android:id="@+id/tvDebug"
+            android:id="@+id/tvState"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/waiting_connection"
-            android:textSize="12sp"
-            android:fontFamily="monospace"
-            android:textColor="#333333" />
-    </ScrollView>
+            android:text="@string/status_disconnected"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:background="@color/status_background"
+            android:layout_marginBottom="16dp" />
 
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            app:cardBackgroundColor="@color/track_info_background"
+            app:cardCornerRadius="12dp"
+            app:strokeWidth="0dp">
+
+            <TextView
+                android:id="@+id/tvTrackInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/no_track_playing"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:padding="24dp"
+                android:minHeight="100dp"
+                android:gravity="center" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="24dp">
+
+            <Button
+                android:id="@+id/btnPrev"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/btn_prev"
+                android:layout_marginEnd="16dp" />
+
+            <Button
+                android:id="@+id/btnPause"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/btn_pause"
+                android:layout_marginEnd="16dp" />
+
+            <Button
+                android:id="@+id/btnNext"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/btn_next" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/volume_label"
+            android:textSize="14sp"
+            android:layout_marginBottom="8dp" />
+
+        <SeekBar
+            android:id="@+id/seekBarVolume"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="50"
+            android:layout_marginBottom="16dp" />
+
+        <LinearLayout
+            android:id="@+id/layoutDebugContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="?attr/colorOutlineVariant"
+                android:layout_marginBottom="8dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="4dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/debug_log_label"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnDebugCommands"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/commands" />
+            </LinearLayout>
+
+            <ScrollView
+                android:id="@+id/scrollViewDebug"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/debug_background"
+                android:padding="8dp">
+
+                <TextView
+                    android:id="@+id/tvDebug"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/waiting_connection"
+                    android:textSize="12sp"
+                    android:fontFamily="monospace"
+                    android:textColor="@color/debug_text" />
+            </ScrollView>
+        </LinearLayout>
+
+    </LinearLayout>
 </LinearLayout>

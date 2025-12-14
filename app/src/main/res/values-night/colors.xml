@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="status_background">#2C2C2C</color>
+    <color name="track_info_background">#1E1E1E</color>
+    <color name="debug_background">#121212</color>
+    <color name="debug_text">#00CCFF</color>
+</resources>

@@ -15,11 +15,11 @@ import java.util.*
 
 class MainActivity : AppCompatActivity() {
 
-    private val serviceUuid = "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
-    private val charPlaybackUuid = "beb5483e-36e1-4688-b7f5-ea07361b26a8"
-    private val charControlUuid = "1c95d5e3-d8f7-413a-bf3d-7a2e5d7be87e"
-    private val charDebugUuid = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
-    private val charStateUuid = "7e400004-b5a3-f393-e0a9-e50e24dcca9e"
+    private val serviceUuid = "adb18dc5-9d83-408e-afe7-9b19faa130a5"
+    private val charPlaybackUuid = "aa0d9e11-c2b2-46cd-8d50-99a1dbbc22ec"
+    private val charControlUuid = "02d22a93-100e-4a10-b4ab-f2a0c8efb538"
+    private val charDebugUuid = "c68e8ebd-c2c1-40b6-8731-19a4605e424b"
+    private val charStateUuid = "48e8dc38-e760-4547-a4ed-727dff06a90b"
 
     private val permissionRequestCode = 1
 
@@ -35,6 +35,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnNext: Button
     private lateinit var btnPrev: Button
     private lateinit var btnPause: Button
+    private lateinit var topAppBar: com.google.android.material.appbar.MaterialToolbar
+    private lateinit var layoutDebugContainer: LinearLayout
+    private lateinit var btnDebugCommands: Button
+    private var isDebugVisible = false
+
+    // Queue to handle sequential enabling of notifications
+    private val setupQueue: Queue<BluetoothGattCharacteristic> = LinkedList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,11 +56,31 @@ class MainActivity : AppCompatActivity() {
         btnNext = findViewById(R.id.btnNext)
         btnPrev = findViewById(R.id.btnPrev)
         btnPause = findViewById(R.id.btnPause)
+        layoutDebugContainer = findViewById(R.id.layoutDebugContainer)
+        btnDebugCommands = findViewById(R.id.btnDebugCommands)
+        topAppBar = findViewById(R.id.topAppBar)
 
         // Setup button listeners
         btnNext.setOnClickListener { sendCommand("NEXT") }
         btnPrev.setOnClickListener { sendCommand("PREV") }
         btnPause.setOnClickListener { sendCommand("PAUSE") }
+
+        // Setup Toolbar Menu Click
+        topAppBar.setOnMenuItemClickListener { menuItem ->
+            when (menuItem.itemId) {
+                R.id.action_debug -> {
+                    toggleDebugSection()
+                    true
+                }
+
+                else -> false
+            }
+        }
+
+        // Setup Debug Commands Button
+        btnDebugCommands.setOnClickListener {
+            showDebugCommandDialog()
+        }
 
         seekBarVolume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -61,6 +88,7 @@ class MainActivity : AppCompatActivity() {
                     sendCommand("VOL:$progress")
                 }
             }
+
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
@@ -75,6 +103,36 @@ class MainActivity : AppCompatActivity() {
         } else {
             requestPermissions()
         }
+    }
+
+    private fun toggleDebugSection() {
+        isDebugVisible = !isDebugVisible
+
+        if (isDebugVisible) {
+            layoutDebugContainer.visibility = android.view.View.VISIBLE
+            // Send command to ESP32 to START sending logs
+            sendCommand("DEBUG_START")
+        } else {
+            layoutDebugContainer.visibility = android.view.View.GONE
+            // Send command to ESP32 to STOP sending logs (save bandwidth)
+            sendCommand("DEBUG_STOP")
+        }
+    }
+
+    private fun showDebugCommandDialog() {
+        val commands = arrayOf("Show full folder tree", "Reboot", "Status Report")
+        val commandCodes =
+            arrayOf("CMD:TREE", "CMD:REBOOT", "CMD:STATUS") // Map readable names to actual codes
+
+        val builder = androidx.appcompat.app.AlertDialog.Builder(this)
+        builder.setTitle("Select Debug Command")
+        builder.setItems(commands) { _, which ->
+            val selectedCode = commandCodes[which]
+            sendCommand(selectedCode)
+            appendDebugLog("Command sent: ${commands[which]}\n")
+        }
+        builder.setNegativeButton("Cancel", null)
+        builder.show()
     }
 
     private fun appendDebugLog(message: String) {
@@ -187,6 +245,20 @@ class MainActivity : AppCompatActivity() {
         scanner?.startScan(scanCallback)
     }
 
+    private fun processNextNotify(gatt: BluetoothGatt?) {
+        val characteristic = setupQueue.poll() // Get next item
+
+        if (characteristic != null) {
+            // Your existing enableNotifications function already handles the permission check
+            enableNotifications(gatt, characteristic)
+        } else {
+            appendDebugLog("All notifications setup complete!\n")
+
+            // OPTIONAL: Send a command to refresh data once connected and subscribed
+            // sendCommand("CMD:STATUS")
+        }
+    }
+
     private fun connectToDevice(device: BluetoothDevice) {
         if (ActivityCompat.checkSelfPermission(
                 this,
@@ -219,33 +291,95 @@ class MainActivity : AppCompatActivity() {
                         tvState.text = getString(R.string.status_disconnected_short)
                     }
                     appendDebugLog("Disconnected from MusicBox\n")
+
+                    // Close the dead GATT and restart scanning
+                    if (ActivityCompat.checkSelfPermission(
+                            this@MainActivity,
+                            Manifest.permission.BLUETOOTH_CONNECT
+                        ) == PackageManager.PERMISSION_GRANTED ||
+                        Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                    ) {
+                        gatt?.close() // Always close a dead connection
+                        bluetoothGatt = null // Reset the reference
+
+                        // Restart the scan to find the device again when it reboots
+                        scanForMusicBox()
+                    }
                 }
             }
 
             override fun onServicesDiscovered(gatt: BluetoothGatt?, status: Int) {
                 if (status == BluetoothGatt.GATT_SUCCESS) {
-                    appendDebugLog("Services discovered\n")
-
+                    appendDebugLog("Services discovered. Starting setup...\n")
                     val service = gatt?.getService(UUID.fromString(serviceUuid))
 
                     if (service == null) {
-                        appendDebugLog("ERROR: MusicBox service not found\n")
+                        appendDebugLog("ERROR: Service not found\n")
                         return
                     }
 
-                    // Enable notifications for playback info
-                    val playbackChar = service.getCharacteristic(UUID.fromString(charPlaybackUuid))
-                    enableNotifications(gatt, playbackChar)
+                    // 1. Reset the queue
+                    setupQueue.clear()
 
-                    // Enable notifications for state
-                    val stateChar = service.getCharacteristic(UUID.fromString(charStateUuid))
-                    enableNotifications(gatt, stateChar)
+                    // 2. Add all characteristics we want to listen to into the queue
+                    service.getCharacteristic(UUID.fromString(charPlaybackUuid))?.let { setupQueue.add(it) }
+                    service.getCharacteristic(UUID.fromString(charStateUuid))?.let { setupQueue.add(it) }
+                    service.getCharacteristic(UUID.fromString(charDebugUuid))?.let { setupQueue.add(it) }
 
-                    // Enable notifications for debug
-                    val debugChar = service.getCharacteristic(UUID.fromString(charDebugUuid))
-                    enableNotifications(gatt, debugChar)
+                    // 3. Permission Check for MTU Request
+                    if (ActivityCompat.checkSelfPermission(
+                            this@MainActivity,
+                            Manifest.permission.BLUETOOTH_CONNECT
+                        ) != PackageManager.PERMISSION_GRANTED &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                    ) {
+                        appendDebugLog("ERROR: Missing permissions for MTU request\n")
+                        return
+                    }
 
-                    appendDebugLog("Notifications enabled\n")
+                    // 4. Request higher MTU (Allows ~500 bytes per message)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        appendDebugLog("Requesting MTU 512...\n")
+                        val success = gatt?.requestMtu(512)
+                        if (success == false) {
+                            appendDebugLog("MTU Request returned false. Proceeding with default.\n")
+                            processNextNotify(gatt)
+                        }
+                    } else {
+                        // For very old devices, skip MTU and go straight to queue
+                        processNextNotify(gatt)
+                    }
+                } else {
+                    appendDebugLog("Service discovery failed with status: $status\n")
+                }
+            }
+
+            override fun onMtuChanged(gatt: BluetoothGatt?, mtu: Int, status: Int) {
+                super.onMtuChanged(gatt, mtu, status)
+                if (status == BluetoothGatt.GATT_SUCCESS) {
+                    appendDebugLog("MTU changed to $mtu. Enabling notifications...\n")
+                } else {
+                    appendDebugLog("MTU change failed. Continuing anyway...\n")
+                }
+                // Once MTU is set, start the notification chain
+                processNextNotify(gatt)
+            }
+
+            override fun onDescriptorWrite(gatt: BluetoothGatt?, descriptor: BluetoothGattDescriptor?, status: Int) {
+                super.onDescriptorWrite(gatt, descriptor, status)
+                if (status == BluetoothGatt.GATT_SUCCESS) {
+                    val charName = when (descriptor?.characteristic?.uuid.toString()) {
+                        charPlaybackUuid -> "Playback"
+                        charStateUuid -> "State"
+                        charDebugUuid -> "Debug"
+                        else -> "Unknown"
+                    }
+                    appendDebugLog("$charName notifications enabled.\n")
+
+                    // Recursive Step: Process the next item in the queue
+                    processNextNotify(gatt)
+                } else {
+                    appendDebugLog("ERROR writing descriptor: $status\n")
                 }
             }
 
@@ -254,9 +388,29 @@ class MainActivity : AppCompatActivity() {
                 characteristic: BluetoothGattCharacteristic,
                 value: ByteArray
             ) {
+                handleCharacteristicUpdate(characteristic, value)
+            }
+
+            // Legacy API (Android 12 and below)
+            @Suppress("DEPRECATION")
+            override fun onCharacteristicChanged(
+                gatt: BluetoothGatt,
+                characteristic: BluetoothGattCharacteristic
+            ) {
+                // In legacy, the value is stored inside the characteristic object
+                handleCharacteristicUpdate(characteristic, characteristic.value)
+            }
+
+            // Shared Logic for processing data
+            private fun handleCharacteristicUpdate(
+                characteristic: BluetoothGattCharacteristic,
+                value: ByteArray
+            ) {
                 val data = String(value)
+                appendDebugLog("Characteristic update: " + data + "\n")
 
                 when (characteristic.uuid.toString()) {
+
                     charPlaybackUuid -> {
                         try {
                             val json = JSONObject(data)
@@ -266,7 +420,8 @@ class MainActivity : AppCompatActivity() {
                             val volume = json.getInt("volume")
 
                             runOnUiThread {
-                                tvTrackInfo.text = getString(R.string.track_info, track, total, file)
+                                tvTrackInfo.text =
+                                    getString(R.string.track_info, track, total, file)
                                 seekBarVolume.progress = volume
                             }
                         } catch (err: Exception) {
@@ -282,7 +437,8 @@ class MainActivity : AppCompatActivity() {
                             val uptime = json.getInt("uptime")
 
                             runOnUiThread {
-                                tvState.text = getString(R.string.state_info, state, heap/1024, uptime)
+                                tvState.text =
+                                    getString(R.string.state_info, state, heap / 1024, uptime)
                             }
                         } catch (err: Exception) {
                             appendDebugLog("ERROR parsing state: " + err.message + "\n")
@@ -297,7 +453,10 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    private fun enableNotifications(gatt: BluetoothGatt?, characteristic: BluetoothGattCharacteristic?) {
+    private fun enableNotifications(
+        gatt: BluetoothGatt?,
+        characteristic: BluetoothGattCharacteristic?
+    ) {
         if (characteristic == null) return
 
         if (ActivityCompat.checkSelfPermission(
