@@ -134,7 +134,7 @@ class MainActivity : AppCompatActivity() {
             if (grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
                 scanForMusicBox()
             } else {
-                tvState.text = "Permissions denied"
+                tvState.text = getString(R.string.permissions_denied)
                 appendDebugLog("ERROR: Bluetooth permissions denied\n")
             }
         }
@@ -150,7 +150,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        tvState.text = "Scanning for MusicBox..."
+        tvState.text = getString(R.string.status_scanning)
         appendDebugLog("Starting BLE scan...\n")
 
         val scanner = bluetoothAdapter?.bluetoothLeScanner
@@ -178,7 +178,7 @@ class MainActivity : AppCompatActivity() {
 
             override fun onScanFailed(errorCode: Int) {
                 runOnUiThread {
-                    tvState.text = "Scan failed: $errorCode"
+                    tvState.text = getString(R.string.scan_failed, errorCode)
                 }
                 appendDebugLog("ERROR: Scan failed with code $errorCode\n")
             }
@@ -202,7 +202,7 @@ class MainActivity : AppCompatActivity() {
             override fun onConnectionStateChange(gatt: BluetoothGatt?, status: Int, newState: Int) {
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
                     runOnUiThread {
-                        tvState.text = "Connected to MusicBox"
+                        tvState.text = getString(R.string.status_connected)
                     }
                     appendDebugLog("Connected successfully!\n")
 
@@ -216,7 +216,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     runOnUiThread {
-                        tvState.text = "Disconnected"
+                        tvState.text = getString(R.string.status_disconnected_short)
                     }
                     appendDebugLog("Disconnected from MusicBox\n")
                 }
@@ -266,7 +266,7 @@ class MainActivity : AppCompatActivity() {
                             val volume = json.getInt("volume")
 
                             runOnUiThread {
-                                tvTrackInfo.text = "Track $track/$total\n$file"
+                                tvTrackInfo.text = getString(R.string.track_info, track, total, file)
                                 seekBarVolume.progress = volume
                             }
                         } catch (err: Exception) {
@@ -282,7 +282,7 @@ class MainActivity : AppCompatActivity() {
                             val uptime = json.getInt("uptime")
 
                             runOnUiThread {
-                                tvState.text = "State: $state | Heap: " + (heap/1024).toString() + "KB | Up: " + uptime.toString() + "s"
+                                tvState.text = getString(R.string.state_info, state, heap/1024, uptime)
                             }
                         } catch (err: Exception) {
                             appendDebugLog("ERROR parsing state: " + err.message + "\n")

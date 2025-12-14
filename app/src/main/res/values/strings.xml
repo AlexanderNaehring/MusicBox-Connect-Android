@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">MusicBox Connect</string>
+    <string name="status_disconnected">Status: Disconnected</string>
+    <string name="status_scanning">Scanning for MusicBox…</string>
+    <string name="status_connected">Connected to MusicBox</string>
+    <string name="status_disconnected_short">Disconnected</string>
+    <string name="no_track_playing">No track playing</string>
+    <string name="track_info">Track %1$d/%2$d\n%3$s</string>
+    <string name="state_info">State: %1$s | Heap: %2$dKB | Up: %3$ds</string>
+    <string name="volume_label">Volume</string>
+    <string name="debug_log_label">Debug Log</string>
+    <string name="waiting_connection">Waiting for connection…\n</string>
+    <string name="btn_prev">⏮</string>
+    <string name="btn_pause">⏸</string>
+    <string name="btn_next">⏭</string>
+    <string name="scan_failed">Scan failed: %1$d</string>
+    <string name="permissions_denied">Permissions denied</string>
 </resources>

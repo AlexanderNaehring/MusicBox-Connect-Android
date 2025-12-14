@@ -1,21 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    tools:context=".MainActivity">
-
+    android:fitsSystemWindows="true">
 
     <!-- Status Display -->
     <TextView
         android:id="@+id/tvState"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Status: Disconnected"
+        android:text="@string/status_disconnected"
         android:textSize="14sp"
         android:padding="8dp"
         android:background="#E0E0E0"
@@ -26,7 +22,7 @@
         android:id="@+id/tvTrackInfo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="No track playing"
+        android:text="@string/no_track_playing"
         android:textSize="18sp"
         android:textStyle="bold"
         android:padding="12dp"
@@ -47,7 +43,7 @@
             android:id="@+id/btnPrev"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="⏮"
+            android:text="@string/btn_prev"
             android:textSize="24sp"
             android:layout_marginEnd="8dp" />
 
@@ -55,7 +51,7 @@
             android:id="@+id/btnPause"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="⏸"
+            android:text="@string/btn_pause"
             android:textSize="24sp"
             android:layout_marginEnd="8dp" />
 
@@ -63,7 +59,7 @@
             android:id="@+id/btnNext"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="⏭"
+            android:text="@string/btn_next"
             android:textSize="24sp" />
     </LinearLayout>
 
@@ -71,7 +67,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Volume"
+        android:text="@string/volume_label"
         android:textSize="14sp"
         android:layout_marginBottom="4dp" />
 
@@ -88,7 +84,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Debug Log"
+        android:text="@string/debug_log_label"
         android:textSize="14sp"
         android:textStyle="bold"
         android:layout_marginBottom="4dp" />
@@ -106,8 +102,7 @@
             android:id="@+id/tvDebug"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Waiting for connection...
-"
+            android:text="@string/waiting_connection"
             android:textSize="12sp"
             android:fontFamily="monospace"
             android:textColor="#333333" />
